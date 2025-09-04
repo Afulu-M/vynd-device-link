@@ -1,0 +1,126 @@
+<div class="tracker-container">
+  <!-- Header -->
+  <div class="header">
+    <h1 class="app-title">Link Tracker</h1>
+    <p class="imei-display">IMEI: <span class="imei-number">{{ imei }}</span></p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading && !tracker" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading tracker information...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !tracker" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h2>Error</h2>
+    <p class="error-message">{{ error }}</p>
+    <button class="retry-btn" (click)="retry()" [disabled]="loading">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Tracker Found -->
+  <div *ngIf="tracker" class="tracker-info">
+    <!-- Status Badge -->
+    <div class="status-badge" [ngClass]="getStatusClass()">
+      <span class="status-text">
+        <ng-container [ngSwitch]="tracker.status">
+          <span *ngSwitchCase="TrackerStatus.NotFound">Tracker Not Found</span>
+          <span *ngSwitchCase="TrackerStatus.AlreadyLinked">Already Linked</span>
+          <span *ngSwitchCase="TrackerStatus.AvailableForLinking">Available for Linking</span>
+          <span *ngSwitchCase="TrackerStatus.SuccessfullyLinked">Successfully Linked</span>
+        </ng-container>
+      </span>
+    </div>
+
+    <!-- Message -->
+    <div class="message-container">
+      <p class="status-message">{{ tracker.message }}</p>
+      
+      <!-- Show current container if exists -->
+      <div *ngIf="tracker.pendingContainerNumber" class="current-container">
+        <strong>Current Container:</strong> {{ tracker.pendingContainerNumber }}
+      </div>
+      
+      <!-- Show shipment ID if linked -->
+      <div *ngIf="tracker.shipmentId" class="shipment-info">
+        <strong>Shipment ID:</strong> {{ tracker.shipmentId }}
+      </div>
+    </div>
+
+    <!-- Container Input Form (only for available trackers) -->
+    <form 
+      *ngIf="shouldShowContainerInput()" 
+      [formGroup]="linkForm" 
+      (ngSubmit)="linkContainer()"
+      class="container-form"
+    >
+      <div class="form-group">
+        <label for="containerNumber" class="form-label">Container Number</label>
+        <input
+          id="containerNumber"
+          type="text"
+          class="form-input"
+          formControlName="containerNumber"
+          placeholder="e.g., ABCD1234567"
+          [class.error]="linkForm.get('containerNumber')?.invalid && linkForm.get('containerNumber')?.touched"
+          maxlength="11"
+        >
+        
+        <!-- Validation Messages -->
+        <div class="validation-messages" *ngIf="linkForm.get('containerNumber')?.invalid && linkForm.get('containerNumber')?.touched">
+          <small class="error-text" *ngIf="linkForm.get('containerNumber')?.errors?.['required']">
+            Container number is required
+          </small>
+          <small class="error-text" *ngIf="linkForm.get('containerNumber')?.errors?.['pattern']">
+            Invalid format. Use 4 letters + 7 digits (e.g., ABCD1234567)
+          </small>
+        </div>
+        
+        <!-- Format Helper -->
+        <small class="help-text">
+          Format: 4 letters followed by 7 digits (e.g., ABCD1234567)
+        </small>
+      </div>
+
+      <!-- Action Button -->
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="!linkForm.valid || loading"
+        [class.success]="success"
+      >
+        {{ getButtonText() }}
+      </button>
+    </form>
+
+    <!-- Success State -->
+    <div *ngIf="success" class="success-container">
+      <div class="success-icon">✅</div>
+      <p class="success-message">Container successfully linked to tracker!</p>
+    </div>
+
+    <!-- Form Error -->
+    <div *ngIf="error && tracker" class="form-error">
+      <div class="error-icon">⚠️</div>
+      <p class="error-message">{{ error }}</p>
+    </div>
+
+    <!-- Action Buttons for Different States -->
+    <div class="action-buttons" *ngIf="!shouldShowContainerInput()">
+      <button 
+        *ngIf="tracker.status === TrackerStatus.NotFound" 
+        class="secondary-btn"
+        (click)="retry()"
+      >
+        Refresh
+      </button>
+      
+      <div *ngIf="tracker.status === TrackerStatus.AlreadyLinked" class="admin-message">
+        <p>Please contact your administrator to delink this device.</p>
+      </div>
+    </div>
+  </div>
+</div>

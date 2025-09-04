@@ -1,0 +1,62 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Frontend - Angular/Node
+frontend/vynd-tracker-app/node_modules/
+frontend/vynd-tracker-app/dist/
+frontend/vynd-tracker-app/.angular/
+frontend/vynd-tracker-app/tmp/
+frontend/vynd-tracker-app/out-tsc/
+frontend/vynd-tracker-app/bazel-out/
+
+# Backend - .NET
+backend/VyndTracker.Api/bin/
+backend/VyndTracker.Api/obj/
+backend/VyndTracker.Api/wwwroot/
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Environment files and secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+appsettings.Development.json
+appsettings.Production.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Firebase/Google Cloud credentials
+*.json
+!package*.json
+!angular.json
+!tsconfig*.json
+
+# Keys directory (contains sensitive credentials)
+keys/
+c/keys/
+
+# Azure
+.azure/
+
+# Temporary files
+*.tmp
+*.temp
